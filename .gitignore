@@ -1,0 +1,12 @@
+.env*
+!.env.example
+.vercel
+node_modules
+.next
+
+.vercel
+.env*
+
+.playwright-mcp
+_*.mjs
+*.tsbuildinfo
