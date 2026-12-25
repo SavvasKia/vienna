@@ -12,8 +12,8 @@ export default function Login() {
       <form action={action} className="card stack">
         <fieldset className="roles">
           <legend className="sr">Τύπος λογαριασμού</legend>
-          <label><input type="radio" name="role" value="admin" defaultChecked /><span><b>Διαχειριστής</b><small>Πλήρης πρόσβαση</small></span></label>
-          <label><input type="radio" name="role" value="shift" /><span><b>Βάρδια</b><small>Μόνο κλήση</small></span></label>
+          <label><input type="radio" name="role" value="admin" defaultChecked /><span><b>Διαχειριστής</b></span></label>
+          <label><input type="radio" name="role" value="shift" /><span><b>Βάρδια</b></span></label>
         </fieldset>
         <label className="f" htmlFor="password">Κωδικός πρόσβασης
           <input id="password" type="password" name="password" autoFocus required autoComplete="current-password" />
