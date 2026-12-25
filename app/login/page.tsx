@@ -10,6 +10,11 @@ export default function Login() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="login-logo" src="/brand/logo.png" alt="Cremeria Vienna, homemade gelato" width={260} height={260} />
       <form action={action} className="card stack">
+        <fieldset className="roles">
+          <legend className="sr">Τύπος λογαριασμού</legend>
+          <label><input type="radio" name="role" value="admin" defaultChecked /><span><b>Διαχειριστής</b><small>Πλήρης πρόσβαση</small></span></label>
+          <label><input type="radio" name="role" value="shift" /><span><b>Βάρδια</b><small>Μόνο κλήση</small></span></label>
+        </fieldset>
         <label className="f" htmlFor="password">Κωδικός πρόσβασης
           <input id="password" type="password" name="password" autoFocus required autoComplete="current-password" />
         </label>

@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE, cookieOptions, safeEqual, sessionToken } from "@/lib/auth";
+import { COOKIE, cookieOptions, verifySession } from "@/lib/auth";
 
-let expected: Promise<string> | undefined; // HMAC of a constant: compute once per instance
+// Pages a shift account may not open (it can only browse and call).
+const ADMIN_ONLY = /^\/(i|export|audit)(\/|$)/;
 
 export async function proxy(req: NextRequest) {
-  const pw = process.env.APP_PASSWORD;
-  if (!pw) return new NextResponse("APP_PASSWORD is not configured", { status: 503 });
+  if (!process.env.APP_PASSWORD) return new NextResponse("APP_PASSWORD is not configured", { status: 503 });
   if (req.nextUrl.pathname === "/login") return NextResponse.next();
   const c = req.cookies.get(COOKIE)?.value ?? "";
-  if (c && safeEqual(c, await (expected ??= sessionToken(pw)))) {
+  const role = await verifySession(c);
+  if (role) {
+    if (role === "shift" && ADMIN_ONLY.test(req.nextUrl.pathname)) return NextResponse.redirect(new URL("/", req.url));
     const res = NextResponse.next();
     res.cookies.set(COOKIE, c, cookieOptions()); // sliding renewal
     return res;

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { DAYS, FULL_DAYS, deliversOn, getCart, getItems, todayIdx } from "@/lib/db";
+import { getRole } from "@/lib/session";
 import { Empty, ItemRow } from "@/lib/ui";
 
 export default async function Today({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const { d } = await searchParams;
   const t = todayIdx();
   const sel = d !== undefined && /^[0-6]$/.test(d) ? Number(d) : t;
-  const [cart, items] = await Promise.all([getCart(), getItems()]);
+  const [cart, items, role] = await Promise.all([getCart(), getItems(), getRole()]);
   const byDay = DAYS.map((_, k) => deliversOn(items, k));
   const r = byDay[sel];
   return (
@@ -24,7 +25,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           </Link>
         ))}
       </nav>
-      {r.length ? <div className="list">{r.map((i) => <ItemRow key={i.id} it={i} qty={cart[i.id]} />)}</div> : <Empty title="Καμία παράδοση αυτή την ημέρα">Όρισε ημέρες παράδοσης στα υλικά για να εμφανίζονται εδώ.</Empty>}
+      {r.length ? <div className="list">{r.map((i) => <ItemRow key={i.id} it={i} qty={cart[i.id]} readOnly={role !== "admin"} />)}</div> : <Empty title="Καμία παράδοση αυτή την ημέρα">Όρισε ημέρες παράδοσης στα υλικά για να εμφανίζονται εδώ.</Empty>}
     </>
   );
 }

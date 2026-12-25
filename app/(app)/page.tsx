@@ -4,18 +4,20 @@ import IconPicker from "@/components/IconPicker";
 import Submit from "@/components/Submit";
 import { addCategory } from "@/lib/actions";
 import { cartCount, deliversOn, getCart, getCategories, getItems, getSuppliers, todayIdx } from "@/lib/db";
+import { getRole } from "@/lib/session";
 import { Empty, ItemRow } from "@/lib/ui";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
-  const [cart, items] = await Promise.all([getCart(), getItems()]);
+  const [cart, items, role] = await Promise.all([getCart(), getItems(), getRole()]);
+  const admin = role === "admin";
   if (q?.trim()) {
     const t = q.trim().toLowerCase();
     const r = items.filter((i) => i.name.toLowerCase().includes(t) || i.offers.some((o) => o.supplier_name.toLowerCase().includes(t)));
     return (
       <>
         <div className="pagehead"><div className="grow"><h1>Αποτελέσματα για «{q}»</h1><p className="sub">{r.length} υλικά</p></div></div>
-        {r.length ? <div className="list">{r.map((i) => <ItemRow key={i.id} it={i} qty={cart[i.id]} />)}</div> : <Empty title="Δεν βρέθηκε τίποτα">Δοκίμασε άλλη λέξη ή μέρος του ονόματος.</Empty>}
+        {r.length ? <div className="list">{r.map((i) => <ItemRow key={i.id} it={i} qty={cart[i.id]} readOnly={!admin} />)}</div> : <Empty title="Δεν βρέθηκε τίποτα">Δοκίμασε άλλη λέξη ή μέρος του ονόματος.</Empty>}
       </>
     );
   }
@@ -31,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
           <Link className="tile" href="/suppliers"><span className="v">{sup.length}</span><span className="l">προμηθευτές</span></Link>
         </div>
       )}
-      {cats.length === 0 && (
+      {cats.length === 0 && admin && (
         <Empty title="Ξεκίνα από εδώ">
           <ol className="steps">
             <li>Πρόσθεσε τους <Link href="/suppliers" className="link">προμηθευτές</Link> σου με κινητό και email.</li>
@@ -48,14 +50,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
           </Link>
         ))}
       </div>
-      <details className="card">
+      {admin && <details className="card">
         <summary><Plus className="i" aria-hidden />Νέα κατηγορία</summary>
         <form action={addCategory} className="stack">
           <label className="f" htmlFor="cat-name">Όνομα<input id="cat-name" name="name" placeholder="π.χ. Κρέατα" required /></label>
           <IconPicker id="cat-custom" />
           <div className="cluster"><Submit className="btn primary">Προσθήκη κατηγορίας</Submit></div>
         </form>
-      </details>
+      </details>}
     </>
   );
 }

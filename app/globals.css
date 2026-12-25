@@ -202,3 +202,15 @@ pre{white-space:pre-wrap;margin:0;font-family:var(--mono);font-size:13px;line-he
   .tile .v{font-size:24px}
 }
 @media print{.top,.noprint{display:none}body{background:#fff;color:#000}}
+
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0}
+.roles label{cursor:pointer;display:block}
+.roles input{position:absolute;opacity:0;pointer-events:none}
+.roles span{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1.5px solid var(--line,#d9cfc7);border-radius:12px;background:var(--field);min-height:56px;justify-content:center}
+.roles small{font-size:12px;opacity:.7;font-weight:400}
+.roles input:checked+span{border-color:var(--accent,#102f68);box-shadow:0 0 0 2px var(--accent,#102f68) inset}
+.roles input:focus-visible+span{outline:3px solid var(--accent,#102f68);outline-offset:2px}
+.audit-day{font-size:13px;font-weight:600;margin:14px 0 4px;opacity:.75}
+.audit>div:first-child .audit-day{margin-top:0}
+.audit-row{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.audit-t{flex:0 0 44px;font-size:13px;opacity:.75;padding-top:2px}

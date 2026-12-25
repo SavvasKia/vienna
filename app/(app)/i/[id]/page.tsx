@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import Submit from "@/components/Submit";
 import { addToCart, deleteItem, saveItem, setQty } from "@/lib/actions";
+import AuditList from "@/components/AuditList";
+import { getAudit } from "@/lib/audit";
 import { DAYS, getCart, getItems, getSuppliers } from "@/lib/db";
 
 export default async function ItemEdit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ dup?: string }> }) {
   const id = Number((await params).id);
   const { dup } = await searchParams;
-  const [items, sup, cart] = await Promise.all([getItems(), getSuppliers(), getCart()]);
+  const [items, sup, cart, { entries }] = await Promise.all([getItems(), getSuppliers(), getCart(), getAudit({ entity: "item", id, limit: 20 })]);
   const it = items.find((x) => x.id === id);
   if (!it) notFound();
   const qty = cart[it.id];
@@ -99,6 +101,11 @@ export default async function ItemEdit({ params, searchParams }: { params: Promi
         <input type="hidden" name="id" value={it.id} />
         <Submit className="btn danger"><Trash2 className="i" aria-hidden />Διαγραφή υλικού</Submit>
       </form>
+
+      <details className="card">
+        <summary>Ιστορικό</summary>
+        <AuditList entries={entries} compact />
+      </details>
     </>
   );
 }

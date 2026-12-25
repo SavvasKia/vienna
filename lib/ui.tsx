@@ -25,24 +25,24 @@ export function DayStrip({ days, today }: { days: number[]; today?: number }) {
   );
 }
 
-export function ItemRow({ it, qty }: { it: Item; qty?: number }) {
+export function ItemRow({ it, qty, readOnly }: { it: Item; qty?: number; readOnly?: boolean }) {
   const best = it.offers.length ? Math.min(...it.offers.map((o) => o.price)) : 0;
   const today = todayIdx();
   return (
     <article className="item">
       <div className="item-h">
         <div className="t">
-          <Link href={`/i/${it.id}`} style={{ textDecoration: "none" }}><b>{it.name}</b></Link>
+          {readOnly ? <b>{it.name}</b> : <Link href={`/i/${it.id}`} style={{ textDecoration: "none" }}><b>{it.name}</b></Link>}
           <div className="sub">{it.cat_icon} {it.cat_name} · {it.offers.length} {it.offers.length === 1 ? "προμηθευτής" : "προμηθευτές"} · ανά {it.unit}</div>
           {it.note && <div className="sub">{it.note}</div>}
         </div>
         <div className="cluster acts">
           {qty ? <Link href="/cart" className="tag ok"><ShoppingCart className="i" aria-hidden />Στη λίστα: {qty} {it.unit}</Link> : null}
-          <form action={addToCart}>
+          {!readOnly && <><form action={addToCart}>
             <input type="hidden" name="item_id" value={it.id} />
             <Submit className="btn sm" aria-label={`Προσθήκη ${it.name} στη λίστα`}><Plus className="i" aria-hidden />Λίστα</Submit>
           </form>
-          <Link className="btn sm icon" href={`/i/${it.id}`} aria-label={`Επεξεργασία ${it.name}`} title="Επεξεργασία"><Pencil className="i" aria-hidden /></Link>
+          <Link className="btn sm icon" href={`/i/${it.id}`} aria-label={`Επεξεργασία ${it.name}`} title="Επεξεργασία"><Pencil className="i" aria-hidden /></Link></>}
         </div>
       </div>
       {it.offers.length === 0 && (

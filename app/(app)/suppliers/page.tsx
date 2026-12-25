@@ -2,18 +2,24 @@ import Link from "next/link";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import Submit from "@/components/Submit";
 import { addSupplier, deleteSupplier, updateSupplier } from "@/lib/actions";
+import AuditList from "@/components/AuditList";
+import { getAudit } from "@/lib/audit";
 import { getItems, getSuppliers } from "@/lib/db";
+import { getRole } from "@/lib/session";
 import { Contact, Empty } from "@/lib/ui";
 
 export default async function Suppliers({ searchParams }: { searchParams: Promise<{ del?: string }> }) {
   const { del } = await searchParams;
-  const [sup, items] = await Promise.all([getSuppliers(), getItems()]);
+  const [sup, items, role] = await Promise.all([getSuppliers(), getItems(), getRole()]);
+  const admin = role === "admin";
+  const history = new Map<number, Awaited<ReturnType<typeof getAudit>>["entries"]>();
+  if (admin) await Promise.all(sup.map(async (s) => history.set(s.id, (await getAudit({ entity: "supplier", id: s.id, limit: 10 })).entries)));
   const itemsOf = new Map<number, typeof items>();
   for (const i of items) for (const o of i.offers) itemsOf.set(o.supplier_id, [...(itemsOf.get(o.supplier_id) ?? []), i]);
   return (
     <>
       <div className="pagehead"><div className="grow"><h1>Προμηθευτές</h1><p className="sub">{sup.length} προμηθευτές</p></div></div>
-      <details className="card" open={sup.length === 0}>
+      {admin && <details className="card" open={sup.length === 0}>
         <summary><Plus className="i" aria-hidden />Νέος προμηθευτής</summary>
         <form action={addSupplier} className="inline-form">
           <label className="f" htmlFor="ns-name">Όνομα<input id="ns-name" name="name" required /></label>
@@ -21,8 +27,8 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
           <label className="f" htmlFor="ns-email">Email<input id="ns-email" name="email" type="email" /></label>
           <Submit className="btn primary">Προσθήκη</Submit>
         </form>
-      </details>
-      {sup.length === 0 && <Empty title="Κανένας προμηθευτής ακόμα">Πρόσθεσε τον πρώτο για να τον συνδέσεις με υλικά.</Empty>}
+      </details>}
+      {sup.length === 0 && <Empty title="Κανένας προμηθευτής ακόμα">{admin && "Πρόσθεσε τον πρώτο για να τον συνδέσεις με υλικά."}</Empty>}
       <div className="list">{sup.map((s) => {
         const its = itemsOf.get(s.id) ?? [];
         const alone = its.filter((i) => i.offers.length === 1);
@@ -35,7 +41,7 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
               {s.notes && <span className="sub">{s.notes}</span>}
             </div>
             <Contact s={s} />
-            <div className="cluster">
+            {admin && <div className="cluster">
               <details style={{ flex: "1 1 100%" }}>
                 <summary><Pencil className="i" aria-hidden />Επεξεργασία</summary>
                 <form action={updateSupplier} className="stack">
@@ -50,8 +56,9 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
                 </form>
               </details>
               {del !== String(s.id) && <Link className="btn sm danger" href={`/suppliers?del=${s.id}`}><Trash2 className="i" aria-hidden />Διαγραφή</Link>}
-            </div>
-            {del === String(s.id) && (
+            </div>}
+            {admin && <details><summary>Ιστορικό</summary><AuditList entries={history.get(s.id) ?? []} compact /></details>}
+            {admin && del === String(s.id) && (
               <div className="warnbox stack">
                 <b>Διαγραφή του «{s.name}»;</b>
                 <span>Θα αφαιρεθεί από {its.length} υλικά ({its.map((i) => i.name).join(", ") || "κανένα"}).
